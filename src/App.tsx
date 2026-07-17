@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useMemo } from 'react'
+import { Analytics } from '@vercel/analytics/react'
 import type { Lang } from './i18n'
 import { useT } from './i18n'
 import type { Category } from './data'
@@ -77,11 +78,14 @@ export default function App() {
 
   if (!user) {
     return (
-      <AuthGate
-        lang={lang}
-        onLangChange={setLang}
-        onAuthenticated={setUser}
-      />
+      <>
+        <AuthGate
+          lang={lang}
+          onLangChange={setLang}
+          onAuthenticated={setUser}
+        />
+        <Analytics />
+      </>
     )
   }
 
@@ -142,6 +146,7 @@ export default function App() {
 
       <Toast message={toast} onDismiss={() => setToast(null)} />
       <VideoModal video={playingVideo} lang={lang} onClose={() => setPlayingVideo(null)} />
+      <Analytics />
     </div>
   )
 }
