@@ -4,9 +4,6 @@
   "framework": "vite",
   "buildCommand": "pnpm run build",
   "outputDirectory": "dist",
-  "rewrites": [
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
-  ],
   "functions": {
     "api/search-videos.ts": { "maxDuration": 60 },
     "api/monthly-selection.ts": { "maxDuration": 60 }
