@@ -1,7 +1,7 @@
-import type { Lang } from '../i18n'
-import { useT } from '../i18n'
-import type { LiveVideo } from '../lib/videoApi'
-import VideoCard from './VideoCard'
+import type { Lang } from "../i18n"
+import { useT } from "../i18n"
+import type { LiveVideo } from "../lib/videoApi"
+import VideoCard from "./VideoCard"
 
 interface FavoritesScreenProps {
   lang: Lang
@@ -23,8 +23,12 @@ export default function FavoritesScreen({
   return (
     <div className="max-w-6xl mx-auto px-6 py-10">
       <div className="mb-8">
-        <h1 className="font-display text-3xl font-semibold text-ink mb-1">{t.favorites.title}</h1>
-        <p className="text-ash text-sm max-w-lg leading-relaxed">{t.favorites.subtitle}</p>
+        <h1 className="font-display text-3xl font-semibold text-ink mb-1">
+          {t.favorites.title}
+        </h1>
+        <p className="text-ash text-sm max-w-lg leading-relaxed">
+          {t.favorites.subtitle}
+        </p>
       </div>
 
       {favorites.length === 0 ? (
@@ -34,7 +38,7 @@ export default function FavoritesScreen({
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {favorites.map(video => (
+          {favorites.map((video) => (
             <VideoCard
               key={video.id}
               video={video}

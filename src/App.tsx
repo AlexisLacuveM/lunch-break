@@ -1,47 +1,52 @@
-import { useState, useCallback, useEffect, useMemo } from 'react'
-import type { Lang } from './i18n'
-import { useT } from './i18n'
-import type { Category } from './data'
-import type { HomeView } from './components/HomeScreen'
-import type { LiveVideo } from './lib/videoApi'
-import { getSession, logout, type AuthUser } from './lib/auth'
-import { loadFavorites, toggleFavorite } from './lib/favorites'
-import Nav, { type Page } from './components/Nav'
-import AuthGate from './components/AuthGate'
-import HomeScreen from './components/HomeScreen'
-import MonthlyScreen from './components/MonthlyScreen'
-import FavoritesScreen from './components/FavoritesScreen'
-import SettingsScreen from './components/SettingsScreen'
-import Toast from './components/Toast'
-import VideoModal from './components/VideoModal'
+import { useState, useCallback, useEffect, useMemo } from "react"
+import { Analytics } from "@vercel/analytics/react"
+import type { Lang } from "./i18n"
+import { useT } from "./i18n"
+import type { Category } from "./data"
+import type { HomeView } from "./components/HomeScreen"
+import type { LiveVideo } from "./lib/videoApi"
+import { getSession, logout, type AuthUser } from "./lib/auth"
+import { loadFavorites, toggleFavorite } from "./lib/favorites"
+import Nav, { type Page } from "./components/Nav"
+import AuthGate from "./components/AuthGate"
+import HomeScreen from "./components/HomeScreen"
+import MonthlyScreen from "./components/MonthlyScreen"
+import FavoritesScreen from "./components/FavoritesScreen"
+import SettingsScreen from "./components/SettingsScreen"
+import Toast from "./components/Toast"
+import VideoModal from "./components/VideoModal"
 
-export type ThemeMode = 'light' | 'dark'
+export type ThemeMode = "light" | "dark"
 
 function getInitialTheme(): ThemeMode {
-  if (typeof window === 'undefined') return 'light'
-  const saved = window.localStorage.getItem('lunchbreak-theme')
-  if (saved === 'light' || saved === 'dark') return saved
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  if (typeof window === "undefined") return "light"
+  const saved = window.localStorage.getItem("lunchbreak-theme")
+  if (saved === "light" || saved === "dark") return saved
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light"
 }
 
 export default function App() {
   const [user, setUser] = useState<AuthUser | null>(() => getSession())
-  const [page, setPage] = useState<Page>('home')
-  const [lang, setLang] = useState<Lang>('fr')
+  const [page, setPage] = useState<Page>("home")
+  const [lang, setLang] = useState<Lang>("fr")
   const t = useT(lang)
   const [toast, setToast] = useState<string | null>(null)
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme)
   const [playingVideo, setPlayingVideo] = useState<LiveVideo | null>(null)
   const [favorites, setFavorites] = useState<LiveVideo[]>([])
 
-  const [homeView, setHomeView] = useState<HomeView>('form')
-  const [selectedCategory, setSelectedCategory] = useState<Category | null>(null)
-  const [customQuery, setCustomQuery] = useState('')
+  const [homeView, setHomeView] = useState<HomeView>("form")
+  const [selectedCategory, setSelectedCategory] = useState<Category | null>(
+    null,
+  )
+  const [customQuery, setCustomQuery] = useState("")
   const [duration, setDuration] = useState(30)
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
-    window.localStorage.setItem('lunchbreak-theme', theme)
+    document.documentElement.setAttribute("data-theme", theme)
+    window.localStorage.setItem("lunchbreak-theme", theme)
   }, [theme])
 
   useEffect(() => {
@@ -52,7 +57,10 @@ export default function App() {
     setFavorites(loadFavorites(user.email))
   }, [user])
 
-  const favoriteIds = useMemo(() => new Set(favorites.map(v => v.id)), [favorites])
+  const favoriteIds = useMemo(
+    () => new Set(favorites.map((v) => v.id)),
+    [favorites],
+  )
 
   const showToast = useCallback((msg: string) => {
     setToast(null)
@@ -70,18 +78,21 @@ export default function App() {
   function handleLogout() {
     logout()
     setUser(null)
-    setPage('home')
-    setHomeView('form')
+    setPage("home")
+    setHomeView("form")
     setPlayingVideo(null)
   }
 
   if (!user) {
     return (
-      <AuthGate
-        lang={lang}
-        onLangChange={setLang}
-        onAuthenticated={setUser}
-      />
+      <>
+        <AuthGate
+          lang={lang}
+          onLangChange={setLang}
+          onAuthenticated={setUser}
+        />
+        <Analytics />
+      </>
     )
   }
 
@@ -95,7 +106,7 @@ export default function App() {
       />
 
       <main>
-        {page === 'home' && (
+        {page === "home" && (
           <HomeScreen
             lang={lang}
             view={homeView}
@@ -111,7 +122,7 @@ export default function App() {
             onToggleFavorite={handleToggleFavorite}
           />
         )}
-        {page === 'monthly' && (
+        {page === "monthly" && (
           <MonthlyScreen
             lang={lang}
             onPlay={setPlayingVideo}
@@ -119,7 +130,7 @@ export default function App() {
             onToggleFavorite={handleToggleFavorite}
           />
         )}
-        {page === 'favorites' && (
+        {page === "favorites" && (
           <FavoritesScreen
             lang={lang}
             favorites={favorites}
@@ -128,7 +139,7 @@ export default function App() {
             onToggleFavorite={handleToggleFavorite}
           />
         )}
-        {page === 'settings' && (
+        {page === "settings" && (
           <SettingsScreen
             lang={lang}
             theme={theme}
@@ -141,7 +152,12 @@ export default function App() {
       </main>
 
       <Toast message={toast} onDismiss={() => setToast(null)} />
-      <VideoModal video={playingVideo} lang={lang} onClose={() => setPlayingVideo(null)} />
+      <VideoModal
+        video={playingVideo}
+        lang={lang}
+        onClose={() => setPlayingVideo(null)}
+      />
+      <Analytics />
     </div>
   )
 }

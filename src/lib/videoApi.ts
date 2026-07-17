@@ -1,5 +1,5 @@
-import type { Lang } from '../i18n'
-import type { Category } from '../data'
+import type { Lang } from "../i18n"
+import type { Category } from "../data"
 
 export interface LiveVideo {
   id: string
@@ -11,7 +11,9 @@ export interface LiveVideo {
   category?: Category
 }
 
-export function extractYouTubeId(input: string | undefined | null): string | null {
+export function extractYouTubeId(
+  input: string | undefined | null,
+): string | null {
   if (!input) return null
   if (/^[a-zA-Z0-9_-]{11}$/.test(input)) return input
   const patterns = [
@@ -27,10 +29,14 @@ export function extractYouTubeId(input: string | undefined | null): string | nul
   return null
 }
 
-export async function fetchPicks(themeQuery: string, minutes: number, lang: Lang): Promise<LiveVideo[]> {
-  const response = await fetch('/api/search-videos', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+export async function fetchPicks(
+  themeQuery: string,
+  minutes: number,
+  lang: Lang,
+): Promise<LiveVideo[]> {
+  const response = await fetch("/api/search-videos", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ themeQuery, minutes, lang }),
   })
 
@@ -42,9 +48,9 @@ export async function fetchPicks(themeQuery: string, minutes: number, lang: Lang
 }
 
 export async function fetchMonthlySelection(lang: Lang): Promise<LiveVideo[]> {
-  const response = await fetch('/api/monthly-selection', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+  const response = await fetch("/api/monthly-selection", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ lang }),
   })
 

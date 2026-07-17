@@ -1,6 +1,6 @@
-import type { LiveVideo } from './videoApi'
+import type { LiveVideo } from "./videoApi"
 
-const FAVORITES_KEY = 'lunchbreak-favorites'
+const FAVORITES_KEY = "lunchbreak-favorites"
 
 function storageKey(email: string) {
   return `${FAVORITES_KEY}:${email.trim().toLowerCase()}`
@@ -22,19 +22,21 @@ function saveFavorites(email: string, videos: LiveVideo[]) {
 }
 
 export function isFavorite(email: string, videoId: string): boolean {
-  return loadFavorites(email).some(v => v.id === videoId)
+  return loadFavorites(email).some((v) => v.id === videoId)
 }
 
 export function toggleFavorite(email: string, video: LiveVideo): LiveVideo[] {
   const current = loadFavorites(email)
-  const exists = current.some(v => v.id === video.id)
-  const next = exists ? current.filter(v => v.id !== video.id) : [video, ...current]
+  const exists = current.some((v) => v.id === video.id)
+  const next = exists
+    ? current.filter((v) => v.id !== video.id)
+    : [video, ...current]
   saveFavorites(email, next)
   return next
 }
 
 export function removeFavorite(email: string, videoId: string): LiveVideo[] {
-  const next = loadFavorites(email).filter(v => v.id !== videoId)
+  const next = loadFavorites(email).filter((v) => v.id !== videoId)
   saveFavorites(email, next)
   return next
 }
