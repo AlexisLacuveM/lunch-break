@@ -1,0 +1,88 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+
+  --color-canvas: #FAFAFA;
+  --color-ink: #0F0F0F;
+  --color-surface: #FFFFFF;
+  --color-pine: #141414;
+  --color-pine-dim: #272727;
+  --color-pine-pale: #F2F2F2;
+  --color-gold: #D5232C;
+  --color-gold-hover: #B5181F;
+  --color-gold-pale: #FBE7E7;
+  --color-clay: #C2410C;
+  --color-clay-pale: #FDECE0;
+  --color-fog: #F1F1F1;
+  --color-ash: #6B6B6B;
+  --color-edge: #E4E4E4;
+}
+
+[data-theme='dark'] {
+  --color-canvas: #0F0F0F;
+  --color-ink: #F1F1F1;
+  --color-surface: #181818;
+  --color-gold: #FF4141;
+  --color-gold-hover: #FF6161;
+  --color-gold-pale: #3A1616;
+  --color-clay: #FF9552;
+  --color-clay-pale: #3A2413;
+  --color-fog: #202020;
+  --color-ash: #A3A3A3;
+  --color-edge: #2E2E2E;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-edge); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-ash); }
+
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-gold);
+  cursor: pointer;
+  border: 2px solid white;
+  box-shadow: 0 1px 6px rgba(213, 35, 44, 0.4);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+input[type='range']::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 2px 10px rgba(213, 35, 44, 0.5);
+}
+input[type='range']::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-gold);
+  cursor: pointer;
+  border: 2px solid white;
+  box-shadow: 0 1px 6px rgba(213, 35, 44, 0.4);
+}

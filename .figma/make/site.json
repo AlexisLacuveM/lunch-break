@@ -1,0 +1,10 @@
+{
+  "description": "Organize and manage detailed task instructions efficiently to enhance clarity and streamline project workflows for teams and individuals.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

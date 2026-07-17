@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Build
+dist/
+
+# Local env (never commit secrets)
+.env
+.env.local
+.env.*.local
+
+# Vercel
+.vercel/
+
+# Logs / OS
+*.log
+.DS_Store
+
+# Source archive (not part of the app)
+Lunch_break.zip
