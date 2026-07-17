@@ -1,12 +1,12 @@
-import { useState } from 'react'
-import type { Lang } from '../i18n'
-import { useT } from '../i18n'
-import type { Category } from '../data'
-import type { LiveVideo } from '../lib/videoApi'
-import { fetchPicks } from '../lib/videoApi'
-import VideoCard from './VideoCard'
+import { useState } from "react"
+import type { Lang } from "../i18n"
+import { useT } from "../i18n"
+import type { Category } from "../data"
+import type { LiveVideo } from "../lib/videoApi"
+import { fetchPicks } from "../lib/videoApi"
+import VideoCard from "./VideoCard"
 
-export type HomeView = 'form' | 'loading' | 'results' | 'error'
+export type HomeView = "form" | "loading" | "results" | "error"
 
 interface HomeScreenProps {
   lang: Lang
@@ -23,12 +23,28 @@ interface HomeScreenProps {
   onToggleFavorite: (video: LiveVideo) => void
 }
 
-const CATEGORIES: Category[] = ['business', 'productivity', 'truestory', 'culture', 'tech', 'personal']
+const CATEGORIES: Category[] = [
+  "business",
+  "productivity",
+  "truestory",
+  "culture",
+  "tech",
+  "personal",
+]
 
 export default function HomeScreen({
-  lang, view, selectedCategory, customQuery, duration,
-  onViewChange, onCategoryChange, onCustomQueryChange, onDurationChange, onPlay,
-  favoriteIds, onToggleFavorite,
+  lang,
+  view,
+  selectedCategory,
+  customQuery,
+  duration,
+  onViewChange,
+  onCategoryChange,
+  onCustomQueryChange,
+  onDurationChange,
+  onPlay,
+  favoriteIds,
+  onToggleFavorite,
 }: HomeScreenProps) {
   const t = useT(lang)
   const [results, setResults] = useState<LiveVideo[]>([])
@@ -39,18 +55,18 @@ export default function HomeScreen({
 
   const searchTopic = selectedCategory
     ? t.home.categories[selectedCategory]
-    : customQuery.trim() || '—'
+    : customQuery.trim() || "—"
 
   async function handleSubmit() {
     if (!canSubmit) return
-    onViewChange('loading')
+    onViewChange("loading")
     try {
       const videos = await fetchPicks(searchTopic, duration, lang)
       setResults(videos)
-      onViewChange('results')
+      onViewChange("results")
     } catch (err) {
       console.error(err)
-      onViewChange('error')
+      onViewChange("error")
     }
   }
 
@@ -64,7 +80,7 @@ export default function HomeScreen({
     if (val.trim().length > 0) onCategoryChange(null)
   }
 
-  if (view === 'loading') {
+  if (view === "loading") {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-5 text-center px-6">
         <div className="w-14 h-14 rounded-full border-4 border-edge border-t-gold animate-spin" />
@@ -73,19 +89,30 @@ export default function HomeScreen({
     )
   }
 
-  if (view === 'error') {
+  if (view === "error") {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-center px-6">
         <div className="w-12 h-12 rounded-full bg-clay-pale flex items-center justify-center">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-clay" strokeWidth="2" strokeLinecap="round">
-            <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            className="text-clay"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
           </svg>
         </div>
         <div>
           <p className="text-ink font-medium mb-1">{t.home.errorMsg}</p>
         </div>
         <button
-          onClick={() => onViewChange('form')}
+          onClick={() => onViewChange("form")}
           className="px-5 py-2.5 bg-pine hover:bg-pine-dim text-white text-sm font-medium rounded-xl transition-colors duration-150"
         >
           {t.home.retryBtn}
@@ -94,13 +121,13 @@ export default function HomeScreen({
     )
   }
 
-  if (view === 'results') {
+  if (view === "results") {
     return (
       <div className="max-w-6xl mx-auto px-6 py-10">
         {/* Back + summary bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <button
-            onClick={() => onViewChange('form')}
+            onClick={() => onViewChange("form")}
             className="text-ash hover:text-gold text-sm font-medium flex items-center gap-1.5 transition-colors duration-150 self-start"
           >
             {t.home.newSearch}
@@ -145,27 +172,31 @@ export default function HomeScreen({
         <p className="text-ash text-base md:text-lg leading-relaxed max-w-lg mx-auto">
           {t.home.tagline}
         </p>
-        <p className="text-gold font-semibold text-sm mt-2">{t.home.subtagline}</p>
+        <p className="text-gold font-semibold text-sm mt-2">
+          {t.home.subtagline}
+        </p>
       </div>
 
       <div className="bg-surface rounded-2xl border border-edge shadow-sm p-6 md:p-8 flex flex-col gap-8">
         {/* Category chips */}
         <div>
-          <label className="block text-sm font-semibold text-ink mb-3">{t.home.wantWhat}</label>
+          <label className="block text-sm font-semibold text-ink mb-3">
+            {t.home.wantWhat}
+          </label>
           <div className="flex flex-wrap gap-2">
-            {CATEGORIES.map(cat => {
+            {CATEGORIES.map((cat) => {
               const active = selectedCategory === cat
               return (
                 <button
                   key={cat}
                   onClick={() => {
                     onCategoryChange(active ? null : cat)
-                    if (!active) onCustomQueryChange('')
+                    if (!active) onCustomQueryChange("")
                   }}
                   className={`px-4 py-2 text-sm font-medium rounded-full border transition-all duration-150 ${
                     active
-                      ? 'bg-gold border-gold text-white'
-                      : 'bg-surface border-edge text-ash hover:border-gold hover:text-gold'
+                      ? "bg-gold border-gold text-white"
+                      : "bg-surface border-edge text-ash hover:border-gold hover:text-gold"
                   }`}
                 >
                   {t.home.categories[cat]}
@@ -180,20 +211,29 @@ export default function HomeScreen({
               type="text"
               placeholder={t.home.orType}
               value={customQuery}
-              onChange={e => handleCustomQuery(e.target.value)}
+              onChange={(e) => handleCustomQuery(e.target.value)}
               className={`w-full px-4 py-3 text-sm bg-canvas border rounded-xl outline-none transition-colors duration-150 placeholder:text-ash/60 ${
                 customQuery
-                  ? 'border-gold ring-2 ring-gold/20 text-ink'
-                  : 'border-edge text-ink focus:border-gold focus:ring-2 focus:ring-gold/20'
+                  ? "border-gold ring-2 ring-gold/20 text-ink"
+                  : "border-edge text-ink focus:border-gold focus:ring-2 focus:ring-gold/20"
               }`}
             />
             {customQuery && (
               <button
-                onClick={() => handleCustomQuery('')}
+                onClick={() => handleCustomQuery("")}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-ash hover:text-ink"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
               </button>
             )}
@@ -203,7 +243,9 @@ export default function HomeScreen({
         {/* Duration slider */}
         <div>
           <div className="flex items-center justify-between mb-4">
-            <label className="text-sm font-semibold text-ink">{t.home.timeLabel}</label>
+            <label className="text-sm font-semibold text-ink">
+              {t.home.timeLabel}
+            </label>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => handleDurationStep(-5)}
@@ -213,7 +255,10 @@ export default function HomeScreen({
                 −
               </button>
               <span className="text-lg font-semibold text-ink min-w-[60px] text-center tabular-nums">
-                {duration} <span className="text-sm font-normal text-ash">{t.home.minSuffix}</span>
+                {duration}{" "}
+                <span className="text-sm font-normal text-ash">
+                  {t.home.minSuffix}
+                </span>
               </span>
               <button
                 onClick={() => handleDurationStep(5)}
@@ -231,7 +276,7 @@ export default function HomeScreen({
             max={90}
             step={5}
             value={duration}
-            onChange={e => onDurationChange(Number(e.target.value))}
+            onChange={(e) => onDurationChange(Number(e.target.value))}
             className="w-full"
             style={{ background: sliderBg }}
           />
@@ -248,8 +293,8 @@ export default function HomeScreen({
           disabled={!canSubmit}
           className={`w-full py-3.5 rounded-xl text-sm font-semibold transition-all duration-150 ${
             canSubmit
-              ? 'bg-gold hover:bg-gold-hover text-white shadow-sm hover:shadow cursor-pointer'
-              : 'bg-fog text-ash cursor-not-allowed'
+              ? "bg-gold hover:bg-gold-hover text-white shadow-sm hover:shadow cursor-pointer"
+              : "bg-fog text-ash cursor-not-allowed"
           }`}
         >
           {t.home.submit}

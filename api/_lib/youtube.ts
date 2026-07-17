@@ -1,4 +1,4 @@
-export type Lang = 'fr' | 'en' | 'es'
+export type Lang = "fr" | "en" | "es"
 
 export interface YoutubeCandidate {
   id: string
@@ -27,15 +27,17 @@ export function formatDurationLabel(totalSeconds: number): string {
   const minutes = Math.floor((s % 3600) / 60)
   const seconds = s % 60
   if (hours > 0) {
-    return `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+    return `${hours}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`
   }
-  return `${minutes}:${String(seconds).padStart(2, '0')}`
+  return `${minutes}:${String(seconds).padStart(2, "0")}`
 }
 
 function youtubeApiKey(): string {
   const key = process.env.YOUTUBE_API_KEY
   if (!key) {
-    throw new Error('Missing YOUTUBE_API_KEY — set it in your environment (see .env.example).')
+    throw new Error(
+      "Missing YOUTUBE_API_KEY — set it in your environment (see .env.example).",
+    )
   }
   return key
 }
@@ -50,17 +52,17 @@ export async function findCandidates(
   lang: Lang,
 ): Promise<YoutubeCandidate[]> {
   const key = youtubeApiKey()
-  const videoDuration = maxMinutes < 6 ? 'short' : 'medium'
+  const videoDuration = maxMinutes < 6 ? "short" : "medium"
   const searchParams = new URLSearchParams({
     key,
-    part: 'snippet',
-    type: 'video',
+    part: "snippet",
+    type: "video",
     q: themeQuery,
     relevanceLanguage: lang,
-    maxResults: '25',
-    order: 'relevance',
+    maxResults: "25",
+    order: "relevance",
     videoDuration,
-    safeSearch: 'moderate',
+    safeSearch: "moderate",
   })
 
   const searchRes = await fetch(
@@ -74,15 +76,15 @@ export async function findCandidates(
     items?: Array<{ id?: { videoId?: string } }>
   }
   const ids = (searchData.items ?? [])
-    .map(item => item.id?.videoId)
+    .map((item) => item.id?.videoId)
     .filter((id): id is string => Boolean(id))
 
   if (ids.length === 0) return []
 
   const videosParams = new URLSearchParams({
     key,
-    part: 'contentDetails,snippet',
-    id: ids.join(','),
+    part: "contentDetails,snippet",
+    id: ids.join(","),
   })
   const videosRes = await fetch(
     `https://www.googleapis.com/youtube/v3/videos?${videosParams.toString()}`,
@@ -129,7 +131,7 @@ export async function findCandidates(
     candidates.push({
       id,
       title,
-      channel: channel || '',
+      channel: channel || "",
       durationSeconds,
       durationMinutes: durationSeconds / 60,
       durationLabel: formatDurationLabel(durationSeconds),
@@ -141,7 +143,8 @@ export async function findCandidates(
   // Closest to the requested duration without going over.
   candidates.sort(
     (a, b) =>
-      Math.abs(a.durationSeconds - maxSeconds) - Math.abs(b.durationSeconds - maxSeconds),
+      Math.abs(a.durationSeconds - maxSeconds) -
+      Math.abs(b.durationSeconds - maxSeconds),
   )
 
   return candidates

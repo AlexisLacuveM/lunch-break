@@ -1,7 +1,7 @@
-import type { Lang } from '../i18n'
-import type { LiveVideo } from '../lib/videoApi'
-import { categoryColors } from '../data'
-import { useT } from '../i18n'
+import type { Lang } from "../i18n"
+import type { LiveVideo } from "../lib/videoApi"
+import { categoryColors } from "../data"
+import { useT } from "../i18n"
 
 interface VideoCardProps {
   video: LiveVideo
@@ -42,7 +42,9 @@ export default function VideoCard({
         />
         <div className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-colors duration-200">
           <span className="w-11 h-11 rounded-full bg-gold text-white flex items-center justify-center opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-200 shadow-lg">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z" />
+            </svg>
           </span>
         </div>
         {index !== undefined && (
@@ -59,13 +61,17 @@ export default function VideoCard({
 
       <div className="p-5 flex flex-col flex-1 gap-3">
         {showBadge && badge && categoryName && (
-          <span className={`self-start text-xs font-semibold px-2.5 py-1 rounded-full ${badge.bg} ${badge.text}`}>
+          <span
+            className={`self-start text-xs font-semibold px-2.5 py-1 rounded-full ${badge.bg} ${badge.text}`}
+          >
             {categoryName}
           </span>
         )}
 
         <div className="flex-1">
-          <h3 className="font-semibold text-ink text-[15px] leading-snug mb-1">{video.title}</h3>
+          <h3 className="font-semibold text-ink text-[15px] leading-snug mb-1">
+            {video.title}
+          </h3>
           <p className="text-ash text-sm">{video.channel}</p>
         </div>
 
@@ -93,15 +99,15 @@ export default function VideoCard({
               title={isFavorite ? t.favorites.remove : t.favorites.add}
               className={`shrink-0 w-10 h-10 flex items-center justify-center rounded-xl border transition-colors duration-150 ${
                 isFavorite
-                  ? 'border-gold bg-gold-pale text-gold'
-                  : 'border-edge text-ash hover:text-gold hover:border-gold'
+                  ? "border-gold bg-gold-pale text-gold"
+                  : "border-edge text-ash hover:text-gold hover:border-gold"
               }`}
             >
               <svg
                 width="16"
                 height="16"
                 viewBox="0 0 24 24"
-                fill={isFavorite ? 'currentColor' : 'none'}
+                fill={isFavorite ? "currentColor" : "none"}
                 stroke="currentColor"
                 strokeWidth="2"
                 strokeLinecap="round"
@@ -119,7 +125,16 @@ export default function VideoCard({
             title={t.common.openOnYoutube}
             className="shrink-0 w-10 h-10 flex items-center justify-center rounded-xl border border-edge text-ash hover:text-ink hover:border-ink transition-colors duration-150"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
               <polyline points="15 3 21 3 21 9" />
               <line x1="10" y1="14" x2="21" y2="3" />

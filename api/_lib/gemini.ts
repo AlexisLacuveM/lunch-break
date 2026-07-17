@@ -1,6 +1,6 @@
-import type { Lang, YoutubeCandidate } from './youtube'
+import type { Lang, YoutubeCandidate } from "./youtube"
 
-export type Category = 'business' | 'productivity' | 'truestory' | 'culture' | 'tech' | 'personal'
+export type Category = "business" | "productivity" | "truestory" | "culture" | "tech" | "personal"
 
 export interface LiveVideo {
   id: string
@@ -23,26 +23,31 @@ interface RawPick {
 }
 
 /** Free-tier Flash-Lite model (see https://ai.google.dev/gemini-api/docs/pricing). No grounding. */
-const GEMINI_MODEL = 'gemini-3.1-flash-lite'
+const GEMINI_MODEL = "gemini-3.1-flash-lite"
 
 function langName(lang: Lang): string {
-  return lang === 'fr' ? 'French' : lang === 'es' ? 'Spanish' : 'English'
+  return lang === "fr" ? "French" : lang === "es" ? "Spanish" : "English"
 }
 
 function geminiApiKey(): string {
   const key = process.env.GEMINI_API_KEY
   if (!key) {
-    throw new Error('Missing GEMINI_API_KEY — set it in your environment (see .env.example).')
+    throw new Error(
+      "Missing GEMINI_API_KEY — set it in your environment (see .env.example).",
+    )
   }
   return key
 }
 
 function cleanJsonText(text: string): string {
   let t = text.trim()
-  t = t.replace(/^```json/i, '').replace(/^```/, '').replace(/```$/, '')
+  t = t
+    .replace(/^```json/i, "")
+    .replace(/^```/, "")
+    .replace(/```$/, "")
   t = t.trim()
-  const start = t.indexOf('[')
-  const end = t.lastIndexOf(']')
+  const start = t.indexOf("[")
+  const end = t.lastIndexOf("]")
   if (start !== -1 && end !== -1) t = t.substring(start, end + 1)
   return t
 }
@@ -53,10 +58,10 @@ function repairTruncatedArray(text: string): RawPick[] {
   let startIdx = -1
   for (let i = 0; i < text.length; i++) {
     const ch = text[i]
-    if (ch === '{') {
+    if (ch === "{") {
       if (depth === 0) startIdx = i
       depth++
-    } else if (ch === '}') {
+    } else if (ch === "}") {
       depth--
       if (depth === 0 && startIdx !== -1) {
         const candidate = text.substring(startIdx, i + 1)
@@ -88,43 +93,49 @@ async function callGemini(prompt: string): Promise<RawPick[]> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`
 
   const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: {
         temperature: 0.4,
-        responseMimeType: 'application/json',
+        responseMimeType: "application/json",
       },
     }),
   })
 
   if (!response.ok) {
-    const detail = await response.text().catch(() => '')
-    throw new Error(`Gemini error ${response.status}${detail ? `: ${detail.slice(0, 200)}` : ''}`)
+    const detail = await response.text().catch(() => "")
+    throw new Error(
+      `Gemini error ${response.status}${
+        detail ? `: ${detail.slice(0, 200)}` : ""
+      }`,
+    )
   }
 
   const data = (await response.json()) as {
     candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>
   }
   const fullText = (data.candidates ?? [])
-    .flatMap(c => c.content?.parts ?? [])
-    .map(p => p.text ?? '')
+    .flatMap((c) => c.content?.parts ?? [])
+    .map((p) => p.text ?? "")
     .filter(Boolean)
-    .join('\n')
+    .join("\n")
 
-  if (!fullText) throw new Error('Empty Gemini response')
+  if (!fullText) throw new Error("Empty Gemini response")
 
   const cleaned = cleanJsonText(fullText)
   let parsed: RawPick[]
   try {
     const value = JSON.parse(cleaned)
-    parsed = Array.isArray(value) ? value : value?.videos ?? value?.picks ?? []
+    parsed = Array.isArray(value)
+      ? value
+      : (value?.videos ?? value?.picks ?? [])
   } catch {
     parsed = repairTruncatedArray(cleaned)
   }
   if (!Array.isArray(parsed) || parsed.length === 0) {
-    throw new Error('Empty Gemini JSON')
+    throw new Error("Empty Gemini JSON")
   }
   return parsed
 }
@@ -146,11 +157,12 @@ function toLiveVideo(
   return {
     id,
     title,
-    channel: raw.channel || source?.channel || '',
-    durationLabel: raw.duration_label || source?.durationLabel || '',
+    channel: raw.channel || source?.channel || "",
+    durationLabel: raw.duration_label || source?.durationLabel || "",
     url,
-    reason: raw.reason || '',
-    category: (raw.category?.toLowerCase() as Category | undefined) || categoryFallback,
+    reason: raw.reason || "",
+    category:
+      raw.category?.toLowerCase() as Category | undefined || categoryFallback,
   }
 }
 
@@ -161,7 +173,7 @@ export async function pickVideos(
   candidates: YoutubeCandidate[],
   count: number,
 ): Promise<LiveVideo[]> {
-  if (candidates.length === 0) throw new Error('No YouTube candidates')
+  if (candidates.length === 0) throw new Error("No YouTube candidates")
 
   const ln = langName(lang)
   const pool = candidates.slice(0, 25).map(candidatePayload)
@@ -180,10 +192,10 @@ Respond ONLY with a strict JSON array of exactly ${count} objects (or fewer only
 [{"id":"...","title":"...","channel":"...","duration_label":"12:34","url":"https://www.youtube.com/watch?v=XXXXXXXXXXX","reason":"..."}]
 Use only ids/urls from the candidates. Write each "reason" in ${ln} (one short sentence).`
 
-  const byId = new Map(candidates.map(c => [c.id, c]))
+  const byId = new Map(candidates.map((c) => [c.id, c]))
   const raw = await callGemini(prompt)
   const videos = raw
-    .map(r => toLiveVideo(r, byId))
+    .map((r) => toLiveVideo(r, byId))
     .filter((v): v is LiveVideo => v !== null)
 
   // Deduplicate and fill from ranked candidates if Gemini returned fewer.
@@ -204,22 +216,22 @@ Use only ids/urls from the candidates. Write each "reason" in ${ln} (one short s
         channel: c.channel,
         durationLabel: c.durationLabel,
         url: c.url,
-        reason: '',
+        reason: "",
       })
       seen.add(c.id)
       if (result.length >= count) break
     }
   }
-  if (result.length === 0) throw new Error('No valid videos selected')
+  if (result.length === 0) throw new Error("No valid videos selected")
   return result.slice(0, count)
 }
 
 export async function pickMonthlyVideos(
   lang: Lang,
-  themes: Array<{ key: Category; label: string; candidates: YoutubeCandidate[] }>,
+  themes: Array<{ key: Category label: string candidates: YoutubeCandidate[] }>,
 ): Promise<LiveVideo[]> {
   const ln = langName(lang)
-  const packed = themes.map(t => ({
+  const packed = themes.map((t) => ({
     category: t.key,
     label: t.label,
     candidates: t.candidates.slice(0, 12).map(candidatePayload),
@@ -227,7 +239,7 @@ export async function pickMonthlyVideos(
 
   const prompt = `You curate the monthly featured selection for "Lunch Break".
 
-Pick exactly one video per theme below (6 total), in this order: ${themes.map(t => t.key).join(', ')}.
+Pick exactly one video per theme below (6 total), in this order: ${themes.map((t) => t.key).join(", ")}.
 Each video should suit a lunch break (roughly 8–20 minutes; candidates are already duration-filtered).
 Write each "reason" in ${ln}.
 
@@ -266,13 +278,13 @@ Use only ids/urls from the matching theme's candidates. category must be exactly
         channel: c.channel,
         durationLabel: c.durationLabel,
         url: c.url,
-        reason: '',
+        reason: "",
         category: t.key,
       }
     }
     result.push({ ...pick, category: t.key })
   }
 
-  if (result.length === 0) throw new Error('No valid monthly videos selected')
+  if (result.length === 0) throw new Error("No valid monthly videos selected")
   return result.slice(0, 6)
 }

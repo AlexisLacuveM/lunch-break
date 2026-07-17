@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from "react"
 
 interface ToastProps {
   message: string | null
@@ -24,7 +24,10 @@ export default function Toast({ message, onDismiss }: ToastProps) {
   return (
     <div
       className="fixed bottom-6 right-6 z-50 transition-all duration-300"
-      style={{ opacity: visible ? 1 : 0, transform: visible ? 'translateY(0)' : 'translateY(8px)' }}
+      style={{
+        opacity: visible ? 1 : 0,
+        transform: visible ? "translateY(0)" : "translateY(8px)",
+      }}
     >
       <div className="bg-pine text-white text-sm font-medium px-5 py-3 rounded-xl shadow-lg flex items-center gap-2">
         <span className="text-gold">✓</span>

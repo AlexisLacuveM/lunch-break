@@ -1,7 +1,7 @@
-import { useEffect } from 'react'
-import type { Lang } from '../i18n'
-import { useT } from '../i18n'
-import type { LiveVideo } from '../lib/videoApi'
+import { useEffect } from "react"
+import type { Lang } from "../i18n"
+import { useT } from "../i18n"
+import type { LiveVideo } from "../lib/videoApi"
 
 interface VideoModalProps {
   video: LiveVideo | null
@@ -14,13 +14,13 @@ export default function VideoModal({ video, lang, onClose }: VideoModalProps) {
   useEffect(() => {
     if (!video) return
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose()
+      if (e.key === "Escape") onClose()
     }
-    document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
+    document.addEventListener("keydown", onKey)
+    document.body.style.overflow = "hidden"
     return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
+      document.removeEventListener("keydown", onKey)
+      document.body.style.overflow = ""
     }
   }, [video, onClose])
 
@@ -33,7 +33,7 @@ export default function VideoModal({ video, lang, onClose }: VideoModalProps) {
     >
       <div
         className="w-full max-w-3xl bg-surface rounded-2xl overflow-hidden shadow-2xl"
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
       >
         <div className="relative bg-black aspect-video">
           <iframe
@@ -47,7 +47,9 @@ export default function VideoModal({ video, lang, onClose }: VideoModalProps) {
         </div>
         <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-t border-edge">
           <div className="min-w-0">
-            <p className="text-ink text-sm font-semibold truncate">{video.title}</p>
+            <p className="text-ink text-sm font-semibold truncate">
+              {video.title}
+            </p>
             <p className="text-ash text-xs truncate">{video.channel}</p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -64,8 +66,17 @@ export default function VideoModal({ video, lang, onClose }: VideoModalProps) {
               aria-label={t.common.close}
               className="w-8 h-8 rounded-full flex items-center justify-center text-ash hover:text-ink hover:bg-fog transition-colors duration-150"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
               </svg>
             </button>
           </div>
