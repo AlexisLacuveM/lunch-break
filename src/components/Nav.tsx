@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Lang } from '../i18n'
 import { useT } from '../i18n'
 
-type Page = 'home' | 'monthly' | 'settings'
+export type Page = 'home' | 'monthly' | 'favorites' | 'settings'
 
 interface NavProps {
   page: Page
@@ -19,13 +19,13 @@ export default function Nav({ page, lang, onPageChange, onLangChange }: NavProps
   const navItems: { id: Page; label: string }[] = [
     { id: 'home', label: t.nav.home },
     { id: 'monthly', label: t.nav.monthly },
+    { id: 'favorites', label: t.nav.favorites },
     { id: 'settings', label: t.nav.settings },
   ]
 
   return (
     <header className="sticky top-0 z-40 bg-pine shadow-sm">
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center gap-8">
-        {/* Logo */}
         <button
           onClick={() => onPageChange('home')}
           className="flex items-center gap-2.5 shrink-0 group"
@@ -41,7 +41,6 @@ export default function Nav({ page, lang, onPageChange, onLangChange }: NavProps
           </span>
         </button>
 
-        {/* Desktop nav items */}
         <nav className="hidden md:flex items-center gap-1 flex-1">
           {navItems.map(item => (
             <button
@@ -58,9 +57,7 @@ export default function Nav({ page, lang, onPageChange, onLangChange }: NavProps
           ))}
         </nav>
 
-        {/* Right side: lang + avatar */}
         <div className="hidden md:flex items-center gap-3 ml-auto">
-          {/* Language selector */}
           <div className="relative">
             <button
               onClick={() => setLangOpen(o => !o)}
@@ -93,7 +90,6 @@ export default function Nav({ page, lang, onPageChange, onLangChange }: NavProps
             )}
           </div>
 
-          {/* Avatar */}
           <button
             onClick={() => onPageChange('settings')}
             className="w-8 h-8 rounded-full bg-gold/20 border border-gold/40 flex items-center justify-center hover:bg-gold/30 transition-colors duration-150"
@@ -105,7 +101,6 @@ export default function Nav({ page, lang, onPageChange, onLangChange }: NavProps
           </button>
         </div>
 
-        {/* Mobile hamburger */}
         <button
           className="md:hidden ml-auto text-white/70 hover:text-white p-1"
           onClick={() => setMenuOpen(o => !o)}
@@ -123,7 +118,6 @@ export default function Nav({ page, lang, onPageChange, onLangChange }: NavProps
         </button>
       </div>
 
-      {/* Mobile menu */}
       {menuOpen && (
         <div className="md:hidden bg-pine-dim border-t border-white/10 px-4 py-3 flex flex-col gap-1">
           {navItems.map(item => (

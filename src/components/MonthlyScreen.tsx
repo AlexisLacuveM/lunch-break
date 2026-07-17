@@ -8,6 +8,8 @@ import VideoCard from './VideoCard'
 interface MonthlyScreenProps {
   lang: Lang
   onPlay: (video: LiveVideo) => void
+  favoriteIds: Set<string>
+  onToggleFavorite: (video: LiveVideo) => void
 }
 
 type MonthlyView = 'loaded' | 'loading' | 'error'
@@ -16,7 +18,7 @@ type MonthlyView = 'loaded' | 'loading' | 'error'
 // doesn't re-trigger a search every time.
 const cache: Partial<Record<Lang, LiveVideo[]>> = {}
 
-export default function MonthlyScreen({ lang, onPlay }: MonthlyScreenProps) {
+export default function MonthlyScreen({ lang, onPlay, favoriteIds, onToggleFavorite }: MonthlyScreenProps) {
   const t = useT(lang)
   const [view, setView] = useState<MonthlyView>(cache[lang] ? 'loaded' : 'loading')
   const [videos, setVideos] = useState<LiveVideo[]>(cache[lang] ?? [])
@@ -108,6 +110,8 @@ export default function MonthlyScreen({ lang, onPlay }: MonthlyScreenProps) {
             lang={lang}
             showBadge={true}
             onPlay={onPlay}
+            isFavorite={favoriteIds.has(video.id)}
+            onToggleFavorite={onToggleFavorite}
           />
         ))}
       </div>

@@ -19,6 +19,8 @@ interface HomeScreenProps {
   onCustomQueryChange: (q: string) => void
   onDurationChange: (d: number) => void
   onPlay: (video: LiveVideo) => void
+  favoriteIds: Set<string>
+  onToggleFavorite: (video: LiveVideo) => void
 }
 
 const CATEGORIES: Category[] = ['business', 'productivity', 'truestory', 'culture', 'tech', 'personal']
@@ -26,6 +28,7 @@ const CATEGORIES: Category[] = ['business', 'productivity', 'truestory', 'cultur
 export default function HomeScreen({
   lang, view, selectedCategory, customQuery, duration,
   onViewChange, onCategoryChange, onCustomQueryChange, onDurationChange, onPlay,
+  favoriteIds, onToggleFavorite,
 }: HomeScreenProps) {
   const t = useT(lang)
   const [results, setResults] = useState<LiveVideo[]>([])
@@ -122,6 +125,8 @@ export default function HomeScreen({
               index={i}
               showBadge={!selectedCategory}
               onPlay={onPlay}
+              isFavorite={favoriteIds.has(video.id)}
+              onToggleFavorite={onToggleFavorite}
             />
           ))}
         </div>

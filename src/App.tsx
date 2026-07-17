@@ -1,16 +1,20 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useMemo } from 'react'
 import type { Lang } from './i18n'
+import { useT } from './i18n'
 import type { Category } from './data'
 import type { HomeView } from './components/HomeScreen'
 import type { LiveVideo } from './lib/videoApi'
-import Nav from './components/Nav'
+import { getSession, logout, type AuthUser } from './lib/auth'
+import { loadFavorites, toggleFavorite } from './lib/favorites'
+import Nav, { type Page } from './components/Nav'
+import AuthGate from './components/AuthGate'
 import HomeScreen from './components/HomeScreen'
 import MonthlyScreen from './components/MonthlyScreen'
+import FavoritesScreen from './components/FavoritesScreen'
 import SettingsScreen from './components/SettingsScreen'
 import Toast from './components/Toast'
 import VideoModal from './components/VideoModal'
 
-type Page = 'home' | 'monthly' | 'settings'
 export type ThemeMode = 'light' | 'dark'
 
 function getInitialTheme(): ThemeMode {
@@ -21,13 +25,15 @@ function getInitialTheme(): ThemeMode {
 }
 
 export default function App() {
+  const [user, setUser] = useState<AuthUser | null>(() => getSession())
   const [page, setPage] = useState<Page>('home')
   const [lang, setLang] = useState<Lang>('fr')
+  const t = useT(lang)
   const [toast, setToast] = useState<string | null>(null)
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme)
   const [playingVideo, setPlayingVideo] = useState<LiveVideo | null>(null)
+  const [favorites, setFavorites] = useState<LiveVideo[]>([])
 
-  // Home state
   const [homeView, setHomeView] = useState<HomeView>('form')
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null)
   const [customQuery, setCustomQuery] = useState('')
@@ -38,17 +44,45 @@ export default function App() {
     window.localStorage.setItem('lunchbreak-theme', theme)
   }, [theme])
 
+  useEffect(() => {
+    if (!user) {
+      setFavorites([])
+      return
+    }
+    setFavorites(loadFavorites(user.email))
+  }, [user])
+
+  const favoriteIds = useMemo(() => new Set(favorites.map(v => v.id)), [favorites])
+
   const showToast = useCallback((msg: string) => {
     setToast(null)
     requestAnimationFrame(() => setToast(msg))
   }, [])
 
-  function handlePageChange(p: Page) {
-    setPage(p)
+  function handleToggleFavorite(video: LiveVideo) {
+    if (!user) return
+    const wasFavorite = favoriteIds.has(video.id)
+    const next = toggleFavorite(user.email, video)
+    setFavorites(next)
+    showToast(wasFavorite ? t.favorites.removedToast : t.favorites.addedToast)
   }
 
-  function handleLangChange(l: Lang) {
-    setLang(l)
+  function handleLogout() {
+    logout()
+    setUser(null)
+    setPage('home')
+    setHomeView('form')
+    setPlayingVideo(null)
+  }
+
+  if (!user) {
+    return (
+      <AuthGate
+        lang={lang}
+        onLangChange={setLang}
+        onAuthenticated={setUser}
+      />
+    )
   }
 
   return (
@@ -56,8 +90,8 @@ export default function App() {
       <Nav
         page={page}
         lang={lang}
-        onPageChange={handlePageChange}
-        onLangChange={handleLangChange}
+        onPageChange={setPage}
+        onLangChange={setLang}
       />
 
       <main>
@@ -73,18 +107,35 @@ export default function App() {
             onCustomQueryChange={setCustomQuery}
             onDurationChange={setDuration}
             onPlay={setPlayingVideo}
+            favoriteIds={favoriteIds}
+            onToggleFavorite={handleToggleFavorite}
           />
         )}
         {page === 'monthly' && (
-          <MonthlyScreen lang={lang} onPlay={setPlayingVideo} />
+          <MonthlyScreen
+            lang={lang}
+            onPlay={setPlayingVideo}
+            favoriteIds={favoriteIds}
+            onToggleFavorite={handleToggleFavorite}
+          />
+        )}
+        {page === 'favorites' && (
+          <FavoritesScreen
+            lang={lang}
+            favorites={favorites}
+            favoriteIds={favoriteIds}
+            onPlay={setPlayingVideo}
+            onToggleFavorite={handleToggleFavorite}
+          />
         )}
         {page === 'settings' && (
           <SettingsScreen
             lang={lang}
             theme={theme}
-            onLangChange={handleLangChange}
+            onLangChange={setLang}
             onThemeChange={setTheme}
             onToast={showToast}
+            onLogout={handleLogout}
           />
         )}
       </main>

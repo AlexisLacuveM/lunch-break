@@ -9,9 +9,19 @@ interface VideoCardProps {
   index?: number
   showBadge?: boolean
   onPlay: (video: LiveVideo) => void
+  isFavorite?: boolean
+  onToggleFavorite?: (video: LiveVideo) => void
 }
 
-export default function VideoCard({ video, lang, index, showBadge = false, onPlay }: VideoCardProps) {
+export default function VideoCard({
+  video,
+  lang,
+  index,
+  showBadge = false,
+  onPlay,
+  isFavorite = false,
+  onToggleFavorite,
+}: VideoCardProps) {
   const t = useT(lang)
   const badge = video.category ? categoryColors[video.category] : null
   const categoryName = video.category ? t.home.categories[video.category] : null
@@ -75,6 +85,32 @@ export default function VideoCard({ video, lang, index, showBadge = false, onPla
             </svg>
             {t.common.watchHere}
           </button>
+          {onToggleFavorite && (
+            <button
+              type="button"
+              onClick={() => onToggleFavorite(video)}
+              aria-label={isFavorite ? t.favorites.remove : t.favorites.add}
+              title={isFavorite ? t.favorites.remove : t.favorites.add}
+              className={`shrink-0 w-10 h-10 flex items-center justify-center rounded-xl border transition-colors duration-150 ${
+                isFavorite
+                  ? 'border-gold bg-gold-pale text-gold'
+                  : 'border-edge text-ash hover:text-gold hover:border-gold'
+              }`}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill={isFavorite ? 'currentColor' : 'none'}
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z" />
+              </svg>
+            </button>
+          )}
           <a
             href={video.url}
             target="_blank"

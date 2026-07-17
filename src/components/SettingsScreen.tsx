@@ -12,6 +12,7 @@ interface SettingsScreenProps {
   onLangChange: (l: Lang) => void
   onThemeChange: (t: ThemeMode) => void
   onToast: (msg: string) => void
+  onLogout: () => void
 }
 
 const STORAGE_KEY = 'lunchbreak-settings'
@@ -33,7 +34,7 @@ function loadSaved(): { name: string; email: string; plan: Plan } {
   return { name: '', email: '', plan: 'free' }
 }
 
-export default function SettingsScreen({ lang, theme, onLangChange, onThemeChange, onToast }: SettingsScreenProps) {
+export default function SettingsScreen({ lang, theme, onLangChange, onThemeChange, onToast, onLogout }: SettingsScreenProps) {
   const t = useT(lang)
   const [tab, setTab] = useState<SettingsTab>('profile')
   const [{ name: initialName, email: initialEmail, plan: initialPlan }] = useState(loadSaved)
@@ -295,7 +296,7 @@ export default function SettingsScreen({ lang, theme, onLangChange, onThemeChang
             </div>
 
             {/* Reset */}
-            <div className="pt-2">
+            <div className="pt-2 flex flex-wrap gap-3">
               <button
                 onClick={handleReset}
                 className={`px-5 py-2.5 text-sm font-medium rounded-xl border transition-all duration-150 ${
@@ -305,6 +306,12 @@ export default function SettingsScreen({ lang, theme, onLangChange, onThemeChang
                 }`}
               >
                 {resetPulse ? t.settings.account.resetConfirm : t.settings.account.resetBtn}
+              </button>
+              <button
+                onClick={onLogout}
+                className="px-5 py-2.5 text-sm font-medium rounded-xl border border-edge text-ink hover:border-pine hover:bg-pine-pale transition-colors duration-150"
+              >
+                {t.settings.account.logoutBtn}
               </button>
             </div>
           </div>
